@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parchi — Sarvam BuildIn' Hours</title>
+<meta name="description" content="Parchi reconciles a handwritten prescription against the consultation audio, and reads the result back in the patient's language. Submission deck for Sarvam BuildIn' Hours.">
+<meta name="theme-color" content="#0F6E6C">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Parchi — Sarvam BuildIn' Hours">
+<meta property="og:description" content="A prescription is lossy compression of a consultation. Parchi captures both.">
+<meta property="og:type" content="article">
+</head>
+<body>
+<style>
+  /* ------------------------------------------------------------------ tokens
+     Two accents carry the product's thesis: ink is what was written on the
+     prescription, voice is what was said aloud. Every chart, rule and label
+     in this deck uses one or the other, never a decorative third. */
+  :root {
+    --paper:      #FAF7F2;
+    --paper-2:    #F2EDE4;
+    --ink:        #17150F;
+    --ink-soft:   #4A443A;
+    --ink-faint:  #8C8478;
+    --rule:       #DED6C8;
+
+    --written:    #A8611F;   /* ballpoint on a prescription pad */
+    --written-bg: #F6E9D9;
+    --spoken:     #0F6E6C;   /* the layer that was only ever heard */
+    --spoken-bg:  #DDECEA;
+    --alarm:      #A32C21;
+
+    --display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --data: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14120E; --paper-2: #1E1B16; --ink: #F2EDE4; --ink-soft: #BCB3A5;
+      --ink-faint: #8A8073; --rule: #322D25;
+      --written: #E0A461; --written-bg: #2E2317; --spoken: #4FBDB6; --spoken-bg: #10312F;
+      --alarm: #E5786B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14120E; --paper-2: #1E1B16; --ink: #F2EDE4; --ink-soft: #BCB3A5;
+    --ink-faint: #8A8073; --rule: #322D25;
+    --written: #E0A461; --written-bg: #2E2317; --spoken: #4FBDB6; --spoken-bg: #10312F;
+    --alarm: #E5786B;
+  }
+  :root[data-theme="light"] {
+    --paper: #FAF7F2; --paper-2: #F2EDE4; --ink: #17150F; --ink-soft: #4A443A;
+    --ink-faint: #8C8478; --rule: #DED6C8;
+    --written: #A8611F; --written-bg: #F6E9D9; --spoken: #0F6E6C; --spoken-bg: #DDECEA;
+    --alarm: #A32C21;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ------------------------------------------------------------------ slides */
+  .slide {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 4.5rem 3rem 5rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .slide:last-of-type { border-bottom: 0; }
+
+  .eyebrow {
+    font-family: var(--data);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.022em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.016em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    margin: 0 0 0.4rem;
+  }
+  p { margin: 0; max-width: 62ch; color: var(--ink-soft); }
+  .lead { font-size: 1.15rem; color: var(--ink); max-width: 56ch; }
+  strong { color: var(--ink); font-weight: 650; }
+
+  .quiet { color: var(--ink-faint); font-size: 0.85rem; }
+
+  /* --------------------------------------------------------------- devices */
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+
+  .card {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    padding: 1.3rem;
+  }
+  .card p { font-size: 0.92rem; }
+
+  .stat { font-family: var(--display); font-size: 2.6rem; line-height: 1; letter-spacing: -0.02em; }
+  .stat-label { font-size: 0.82rem; color: var(--ink-faint); margin-top: 0.4rem; }
+
+  /* the two sources, visually distinct everywhere they appear */
+  .written { color: var(--written); }
+  .spoken  { color: var(--spoken); }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--data);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+  }
+  .tag-w { background: var(--written-bg); color: var(--written); }
+  .tag-s { background: var(--spoken-bg); color: var(--spoken); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+  td.num { font-family: var(--data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+
+  code {
+    font-family: var(--data);
+    font-size: 0.85em;
+    background: var(--paper-2);
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--rule);
+  }
+
+  /* pipeline diagram */
+  .flow { display: grid; gap: 0.5rem; font-size: 0.9rem; }
+  .flow-row { display: grid; grid-template-columns: 9.5rem 1fr; gap: 1rem; align-items: start; }
+  .flow-src { font-family: var(--data); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 0.55rem; }
+  .flow-body { border-left: 2px solid var(--rule); padding: 0.5rem 0 0.5rem 1rem; }
+  .flow-body.w { border-left-color: var(--written); }
+  .flow-body.s { border-left-color: var(--spoken); }
+  .flow-body.j { border-left-color: var(--ink-faint); }
+
+  ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); }
+  li { margin-bottom: 0.4rem; }
+  li::marker { color: var(--ink-faint); }
+
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; font-family: var(--data); font-size: 0.85rem; }
+  .links a { color: var(--spoken); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--spoken); outline-offset: 3px; }
+
+  .kicker {
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 2.6vw, 1.8rem);
+    line-height: 1.25;
+    color: var(--ink);
+    border-left: 3px solid var(--spoken);
+    padding-left: 1.1rem;
+    max-width: 46ch;
+    text-wrap: balance;
+  }
+
+  /* ---------------------------------------------------------------- print */
+  @page { size: A4 landscape; margin: 12mm; }
+  @media print {
+    :root { --paper: #fff; --paper-2: #F7F4EE; --ink: #000; --ink-soft: #333; --rule: #CFC7B8; }
+    body { background: #fff; }
+    .slide { break-after: page; page-break-after: always; border-bottom: 0; padding: 1.5rem 0; max-width: none; min-height: 0; }
+    .slide:last-of-type { break-after: auto; page-break-after: auto; }
+    .card { break-inside: avoid; }
+  }
+
+  @media (max-width: 640px) {
+    .slide { padding: 3rem 1.5rem 3.5rem; }
+    .flow-row { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+</style>
+
+<!-- ============================================================ 1. title -->
+<section class="slide">
+  <div class="eyebrow">Sarvam BuildIn' Hours &middot; Bengaluru &middot; 9 August 2026</div>
+  <h1>Parchi</h1>
+  <p class="lead">
+    Your doctor said far more than they wrote down. Parchi captures both, reconciles them,
+    and gives you back the whole picture — spoken in your own language.
+  </p>
+  <div class="cols" style="margin-top:1rem">
+    <div>
+      <div class="tag tag-w">what was written</div>
+      <p style="margin-top:.6rem">A handwritten prescription. Twelve words, in a script most patients cannot read.</p>
+    </div>
+    <div>
+      <div class="tag tag-s">what was said</div>
+      <p style="margin-top:.6rem">Hundreds of words. How to take it, what to avoid, when to worry. Recorded nowhere.</p>
+    </div>
+  </div>
+  <div class="links" style="margin-top:1.4rem">
+    <a href="https://parchi-health.vercel.app">parchi-health.vercel.app</a>
+    <a href="https://github.com/jjatinggoyal/parchi-health">github.com/jjatinggoyal/parchi-health</a>
+  </div>
+</section>
+
+<!-- ========================================================== 2. problem -->
+<section class="slide">
+  <div class="eyebrow">The problem</div>
+  <h2>A prescription is lossy compression of a consultation</h2>
+  <p class="lead">
+    The doctor explains the diagnosis, tells you to take the tablet after food, warns you off
+    cold water, says come back in two days. Then they write seven lines of shorthand and hand
+    you the paper.
+  </p>
+  <p>
+    By the time the patient reaches the chemist, most of the spoken guidance is gone. What
+    survives is a slip of paper they often cannot read — written in English shorthand, by a
+    doctor in a hurry, for a patient who speaks Marathi.
+  </p>
+  <div class="kicker">
+    Everything that determines whether the treatment actually works is the part that was never written down.
+  </div>
+</section>
+
+<!-- ======================================================== 3. the finding -->
+<section class="slide">
+  <div class="eyebrow">What we measured first</div>
+  <h2>We could not trust a single reading of the page</h2>
+  <p>
+    Before building anything, we ran one real handwritten prescription through Sarvam Vision
+    four different ways. The results disagreed with each other — and the API reported full
+    confidence on every wrong answer.
+  </p>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Truth</th><th>Extract</th><th>Digitise</th><th>Handwritten mode</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Visit year</td><td class="num">2026</td><td class="num">2021</td><td class="num">2026</td><td class="num">2024</td></tr>
+        <tr><td>Fasting sugar</td><td class="num">FBS</td><td class="num">ABS</td><td class="num">FBS</td><td class="num">FBS</td></tr>
+        <tr><td>HbA1c</td><td class="num">HbA1c</td><td class="num">HbA1c</td><td class="num">HbA1c</td><td class="num">hBAle</td></tr>
+        <tr><td>Urine routine</td><td class="num">ordered</td><td class="num">found</td><td class="num">dropped</td><td class="num">dropped</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="border-left:3px solid var(--alarm)">
+    <h3>Reported confidence on every one of those wrong answers</h3>
+    <div class="stat" style="color:var(--alarm)">1.00</div>
+    <div class="stat-label">Self-reported confidence cannot be used as a gate. So we stopped asking for it.</div>
+  </div>
+</section>
+
+<!-- ======================================================== 4. the approach -->
+<section class="slide">
+  <div class="eyebrow">The approach</div>
+  <h2>Three independent checks, then ask the human</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Read the page twice</h3>
+      <p>Extract (schema-driven) and Digitise (full OCR) run in parallel. Where they disagree, nobody wins by default.</p>
+    </div>
+    <div class="card">
+      <h3>Snap to a closed vocabulary</h3>
+      <p>Lab tests and molecules are a finite set. Phonetic matching recovers <code>hBAle</code> to HbA1c and <code>ABS</code> to FBS.</p>
+    </div>
+    <div class="card">
+      <h3>Cross a second modality</h3>
+      <p>Speech fails differently from OCR. Agreement across two independent modalities is worth far more than two passes over one image.</p>
+    </div>
+  </div>
+  <div class="kicker">
+    Whatever still disagrees becomes a question for the patient, not a guess by the system.
+  </div>
+</section>
+
+<!-- ====================================================== 5. how it works -->
+<section class="slide">
+  <div class="eyebrow">How it works</div>
+  <h2>Two sources in, one plan out</h2>
+  <div class="flow">
+    <div class="flow-row">
+      <div class="flow-src spoken">Consultation</div>
+      <div class="flow-body s">
+        <strong>Saaras v3</strong>, <code>codemix</code> mode — streamed live in 12-second segments,
+        so the transcript builds while the doctor is still talking. Any length.
+      </div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-src written">Prescription</div>
+      <div class="flow-body w">
+        <strong>Sarvam Vision</strong> — Extract and Digitise in parallel, then vocabulary snapping
+        over the closed clinical set.
+      </div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-src">Reconcile</div>
+      <div class="flow-body j">
+        <strong>Sarvam-105B</strong> merges both into a provenance-tagged plan and separates
+        who said what.
+      </div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-src">Deliver</div>
+      <div class="flow-body j">
+        <strong>Mayura</strong> in colloquial register, then <strong>Bulbul v3</strong> — narration
+        and reminder calls in 8 Indian languages.
+      </div>
+    </div>
+  </div>
+  <p class="quiet">
+    Every fact carries its source: <span class="tag tag-w">on paper</span>
+    <span class="tag tag-s">said aloud</span> or confirmed by both.
+  </p>
+</section>
+
+<!-- ========================================================== 6. results -->
+<section class="slide">
+  <div class="eyebrow">On real inputs</div>
+  <h2>A genuine prescription and a 109-second Hindi consultation</h2>
+  <p>
+    Seven medicines in a doctor's handwriting on a Bengali letterhead, plus an unscripted
+    Hindi consultation between two people.
+  </p>
+  <div class="cols">
+    <div class="card"><div class="stat">7</div><div class="stat-label">medicines read off the handwriting</div></div>
+    <div class="card"><div class="stat spoken">5</div><div class="stat-label">facts only ever said aloud</div></div>
+    <div class="card"><div class="stat">8</div><div class="stat-label">languages it speaks back in</div></div>
+  </div>
+  <p><strong>What the paper never carried:</strong></p>
+  <ul>
+    <li>Take it after food — never on an empty stomach</li>
+    <li>Avoid cold food and fried food</li>
+    <li>Rest for seven days</li>
+    <li>Come back in two days if it does not settle</li>
+  </ul>
+  <p class="quiet">
+    The audio also confirmed four drug names the OCR had partially mangled — the cross-modal
+    check doing exactly what it was built for.
+  </p>
+</section>
+
+<!-- ========================================================== 7. why sarvam -->
+<section class="slide">
+  <div class="eyebrow">Why this needs Sarvam</div>
+  <h2>Not a wrapper — six primitives, each load-bearing</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Primitive</th><th>Why nothing else does it</th></tr></thead>
+      <tbody>
+        <tr><td>Sarvam Vision</td><td>Handwriting across 22 Indian scripts. The single hardest OCR case in the country.</td></tr>
+        <tr><td>Saaras v3 <code>codemix</code></td><td>Doctors speak Hindi with English drug names. Generic ASR normalises that away.</td></tr>
+        <tr><td>Bulbul v3</td><td>For a patient who cannot read, speech is the only channel — not a convenience.</td></tr>
+        <tr><td>Mayura, colloquial</td><td>This is going to be heard, not read. Formal register sounds wrong out loud.</td></tr>
+        <tr><td>Transliteration</td><td>Phonetic matching in Roman space, to snap mangled drug names back.</td></tr>
+        <tr><td>Sarvam-105B</td><td>Reconciliation and speaker attribution over code-mixed Indic text.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="kicker">
+    Take Sarvam out and there is no product left — only a photo of a page nobody can read.
+  </div>
+</section>
+
+<!-- ========================================================= 8. adoption -->
+<section class="slide">
+  <div class="eyebrow">Real-world adoption</div>
+  <h2>The paper that never reaches the system</h2>
+  <p>
+    India has crossed a billion health records linked to ABHA. But ABDM moves records that are
+    <em>already digital</em> — it has no capture story for a handwritten slip from a
+    single-doctor clinic in a tier-3 town, which is where much of Indian primary care happens.
+  </p>
+  <div class="cols">
+    <div class="card">
+      <h3>We are the on-ramp</h3>
+      <p>Structured output maps to FHIR R4 <code>MedicationRequest</code> — the shape ABDM already expects from a Health Information Provider.</p>
+    </div>
+    <div class="card">
+      <h3>Who pays</h3>
+      <p>Hospitals under NABH patient-education requirements, pharma adherence programmes, and insurers, for whom non-adherence is a claims cost.</p>
+    </div>
+  </div>
+  <p class="quiet">
+    Consent is explicit before any recording, and reminder calls honour DND — the two things
+    that decide whether this can legally run in India at all.
+  </p>
+</section>
+
+<!-- ============================================================= 9. close -->
+<section class="slide">
+  <div class="eyebrow">Built in twelve hours</div>
+  <h2>What is live right now</h2>
+  <ul>
+    <li>Live streaming transcription of a consultation of any length, with speaker turns</li>
+    <li>Handwritten prescription reading — photo or PDF — with a dual-reading ensemble</li>
+    <li>Cross-modal reconciliation, provenance-tagged, in plain language</li>
+    <li>Playback in 8 Indian languages, with pause and stop</li>
+    <li>A reminder schedule derived from the regimen, and the reminder call itself, voiced</li>
+  </ul>
+  <p>
+    Placing the real outbound call needs a provisioned number in the Sarvam console. The script,
+    the language, the voice and the schedule are all built — attaching a carrier is a deployment
+    step, not an engineering one.
+  </p>
+  <div class="links" style="margin-top:1rem">
+    <a href="https://parchi-health.vercel.app">parchi-health.vercel.app</a>
+    <a href="https://github.com/jjatinggoyal/parchi-health">github.com/jjatinggoyal/parchi-health</a>
+  </div>
+  <p class="quiet" style="margin-top:1.5rem">
+    Parchi does not diagnose and does not give medical advice. It repeats what the doctor said
+    and wrote, in the patient's language. Recordings and photos are processed in memory and discarded.
+  </p>
+</section>
+
+</body>
+</html>
