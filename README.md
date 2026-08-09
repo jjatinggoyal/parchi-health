@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Parchi
 
-## Getting Started
+**Understand what your doctor told you — in your own language.**
 
-First, run the development server:
+Built for Sarvam BuildIn' Hours, Bengaluru, 9 August 2026.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+A prescription is lossy compression of a consultation. The doctor speaks a few hundred
+words and writes twelve. Everything about *how* to take the medicine, what to avoid
+eating, what to watch for, and when to come back is spoken aloud and never written down.
+
+Parchi captures both, reconciles them, and gives the patient back the complete picture —
+spoken in their own language.
+
+## How it works
+
+```
+consultation audio ──► Saaras v3 (codemix) ──┐
+                       streamed live          │
+                                              ├──► Sarvam-105B reconciliation
+prescription photo ──► Sarvam Vision ─────────┘        │
+                       Extract + Digitise              ▼
+                       (two independent readings)   provenance-tagged plan
+                                                       │
+                                                       ▼
+                            Mayura + Bulbul v3 ──► spoken in 8 languages
+                                                       │
+                                                       ▼
+                                              derived reminder calls
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Every fact is tagged with where it came from:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| | |
+|---|---|
+| **on paper & said aloud** | highest confidence |
+| **only said aloud** | would have been lost — diet, rest, warnings |
+| **only on paper** | written but never explained |
+| **disagreement** | we ask the patient rather than guess |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Why two readings of the same page
 
-## Learn More
+Sarvam Vision returns `confidence: 1.0` on answers that are wrong. Measured on a real
+handwritten prescription, four different extraction paths produced four different visit
+years, and `FBS` was variously read as `ABS`. Self-reported confidence is not usable as a
+gate.
 
-To learn more about Next.js, take a look at the following resources:
+So the pipeline never trusts a single reading:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Ensemble** — Extract (schema-driven) and Digitise (full OCR) run in parallel
+2. **Vocabulary snapping** — lab tests and drug names are a closed set, so noisy tokens
+   are snapped phonetically onto known terms (`hBAle` → `HbA1c`, `ABS` → `FBS`)
+3. **Cross-modal check** — the consultation audio is an *independent* modality with a
+   different error distribution, so agreement across the two is worth far more than two
+   passes over one image
+4. **Ask the human** — whatever still disagrees is surfaced as a question
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Sarvam APIs used
 
-## Deploy on Vercel
+| API | Role |
+|---|---|
+| Sarvam Vision — Extract + Digitise | handwritten prescriptions across 22 Indian scripts |
+| Saaras v3 (`codemix`) | code-mixed Hindi/English consultation speech |
+| Sarvam-105B | reconciliation, structured extraction, speaker attribution |
+| Mayura (`modern-colloquial`) | translation that sounds spoken, not written |
+| Bulbul v3 | narration and reminder calls in 8 languages |
+| Transliteration | phonetic matching for vocabulary snapping |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Running locally
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+echo "SARVAM_API_KEY=your_key" > .env
+npm install
+npm run dev
+```
+
+## Notes on the Sarvam API
+
+Discovered while building, recorded so the next person doesn't lose the time:
+
+- `digitise` `output_format` must be `md` or `html` — not `markdown`
+- `extract` schemas reject the `required` key at any level
+- Doc AI results come back gzipped
+- Speech-to-text auto-detect is `language_code="unknown"`; the realtime WebSocket uses `auto`
+- On the Starter tier, `sarvam-105b` caps `max_tokens` at 4096 and hard-fails above it
+- Document AI is limited to 10 req/min on **every** tier, including paid
+- Speaker diarization exists only on the Batch STT API, not on REST or realtime
+
+## Disclaimer
+
+Parchi does not diagnose and does not give medical advice. It repeats what the doctor
+said and wrote, in the patient's language, and verifies they understood. Recordings and
+photos are processed in memory and discarded.
